@@ -4,7 +4,7 @@ const path = require("node:path");
 const { app, BrowserWindow, shell } = require("electron");
 const { isAllowedAppUrl } = require("./urls");
 
-const START_URL = process.env.NIDUS_PDF_URL || "https://pdf.nidus.sh";
+const START_URL = process.env.NIDUS_PDF_URL || "https://folio.nidus.sh";
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -12,7 +12,7 @@ function createWindow() {
     height: 860,
     minWidth: 900,
     minHeight: 600,
-    title: "Nidus PDF",
+    title: "Nidus Folio",
     backgroundColor: "#09090b",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

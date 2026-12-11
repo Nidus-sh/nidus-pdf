@@ -10,7 +10,7 @@ function HomePage() {
     <section className="space-y-8">
       <div className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight text-white">
-          Nidus PDF
+          Nidus Folio
         </h1>
         <p className="max-w-2xl text-zinc-400">
           Hollow workspace ready for PDF viewing, editing, redaction, OCR, and

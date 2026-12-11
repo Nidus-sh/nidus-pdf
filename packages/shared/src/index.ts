@@ -8,8 +8,8 @@ export interface NidusSuiteApp {
 }
 
 export const APP_ID: NidusAppId = "pdf";
-export const APP_NAME = "Nidus PDF";
-export const APP_DOMAIN = "pdf.nidus.sh";
+export const APP_NAME = "Nidus Folio";
+export const APP_DOMAIN = "folio.nidus.sh";
 
 export const NIDUS_SUITE_APPS: readonly NidusSuiteApp[] = [
   {
@@ -20,9 +20,9 @@ export const NIDUS_SUITE_APPS: readonly NidusSuiteApp[] = [
   },
   {
     id: "pdf",
-    name: "Nidus PDF",
+    name: "Nidus Folio",
     description: "Create, edit, redact, and sign PDFs",
-    url: "https://pdf.nidus.sh",
+    url: "https://folio.nidus.sh",
   },
 ];
 

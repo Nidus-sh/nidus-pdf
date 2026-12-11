@@ -1,6 +1,6 @@
-# Nidus PDF
+# Nidus Folio
 
-Part of the **Nidus** suite (`pdf.nidus.sh`). Built on the same core stack as `nidus-assets`:
+Part of the **Nidus** suite (`folio.nidus.sh`). Built on the same core stack as `nidus-assets`:
 
 - **Web (`apps/web`)**: TanStack Start + React 19 + Tailwind CSS v4 on Cloudflare Workers (`nidus-pdf`)
 - **Backend (`packages/convex`)**: Convex + Better Auth (`.nidus.sh` shared session)

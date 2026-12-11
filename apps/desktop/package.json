@@ -1,12 +1,12 @@
 {
   "name": "nidus-pdf-desktop",
-  "productName": "Nidus PDF",
+  "productName": "Nidus Folio",
   "version": "0.1.0",
-  "description": "Nidus PDF for Mac, Windows and Linux.",
+  "description": "Nidus Folio for Mac, Windows and Linux.",
   "private": true,
   "license": "UNLICENSED",
   "author": "Nidus <support@nidus.sh>",
-  "homepage": "https://pdf.nidus.sh",
+  "homepage": "https://folio.nidus.sh",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",

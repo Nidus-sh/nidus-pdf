@@ -29,10 +29,56 @@ export const Route = createRootRouteWithContext<{
   component: RootLayout,
 });
 
+function SuiteAppLogo({ id }: { id: "assets" | "pdf" }) {
+  if (id === "pdf") {
+    return (
+      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-sm ring-1 ring-black/10">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+          <path
+            d="M7 3.75h6.5L18.25 8.5v11.75A1.75 1.75 0 0 1 16.5 22h-9.5a1.75 1.75 0 0 1-1.75-1.75V5.5A1.75 1.75 0 0 1 7 3.75Z"
+            fill="currentColor"
+            fillOpacity="0.2"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path d="M13.5 3.75V8.5h4.75" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+          <path d="M8.75 13.5h6.5M8.75 16.75h4.25" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 shadow-sm ring-1 ring-black/10">
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+        <path
+          d="M12 3.25 4.25 7.5v9L12 20.75l7.75-4.25v-9L12 3.25Z"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M4.25 7.5 12 11.75l7.75-4.25M12 11.75v9"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
 function AppSwitcher() {
   const [open, setOpen] = useState(false);
-  const assetsUrl = import.meta.env.VITE_NIDUS_ASSETS_URL as string | undefined;
-  const apps = getSuiteApps(assetsUrl);
+  const envAssetsUrl = import.meta.env.VITE_NIDUS_ASSETS_URL as string | undefined;
+  const localFallback =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      ? "http://localhost:43123/dashboard"
+      : undefined;
+  const apps = getSuiteApps(envAssetsUrl ?? localFallback);
 
   return (
     <div className="relative">
@@ -46,25 +92,29 @@ function AppSwitcher() {
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-11 z-50 w-64 rounded-xl border border-zinc-800 bg-zinc-900 p-2 shadow-xl">
-          <p className="px-2 py-1 text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Nidus Suite
-          </p>
-          <div className="mt-1 space-y-1">
+        <div className="absolute left-0 top-11 z-50 w-72 rounded-2xl border border-zinc-800 bg-zinc-900 p-3 shadow-xl">
+          <div className="mb-2 px-1">
+            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              Nidus
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
             {apps.map((app) => {
               const active = isCurrentApp(app.id);
+              const label = app.id === "assets" ? "Assets" : "Folio";
               return (
                 <a
                   key={app.id}
                   href={active ? "/" : app.url}
-                  className={`block rounded-lg px-3 py-2 text-sm transition ${
+                  title={app.description}
+                  className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 text-center transition ${
                     active
-                      ? "bg-zinc-800 text-white"
-                      : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
+                      ? "bg-zinc-800 text-white ring-1 ring-zinc-700"
+                      : "text-zinc-200 hover:bg-zinc-800/70 hover:text-white"
                   }`}
                 >
-                  <div className="font-medium">{app.name}</div>
-                  <div className="text-xs text-zinc-400">{app.description}</div>
+                  <SuiteAppLogo id={app.id} />
+                  <span className="w-full truncate text-xs font-medium">{label}</span>
                 </a>
               );
             })}

@@ -6,13 +6,13 @@ import schema from "./schema";
 const modules = import.meta.glob("./**/*.ts");
 
 describe("health.ping", () => {
-  it("reports Nidus PDF as healthy", async () => {
+  it("reports Nidus Folio as healthy", async () => {
     const t = convexTest(schema, modules);
     const result = await t.query(api.health.ping, {});
     expect(result).toEqual({
       ok: true,
       app: "pdf",
-      name: "Nidus PDF",
+      name: "Nidus Folio",
     });
   });
 });

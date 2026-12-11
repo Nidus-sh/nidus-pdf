@@ -13,12 +13,12 @@
   },
   "routes": [
     {
-      "pattern": "pdf.nidus.sh",
+      "pattern": "folio.nidus.sh",
       "custom_domain": true
     }
   ],
   "vars": {
-    "VITE_SITE_URL": "https://pdf.nidus.sh",
+    "VITE_SITE_URL": "https://folio.nidus.sh",
     "VITE_APEX_DOMAIN": "nidus.sh",
     "VITE_NIDUS_ASSETS_URL": "https://nidus.sh"
   },
