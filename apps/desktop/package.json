@@ -1,0 +1,58 @@
+{
+  "name": "nidus-pdf-desktop",
+  "productName": "Nidus PDF",
+  "version": "0.1.0",
+  "description": "Nidus PDF for Mac, Windows and Linux.",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Nidus <support@nidus.sh>",
+  "homepage": "https://pdf.nidus.sh",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev:local": "NIDUS_PDF_URL=http://localhost:43124 electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "build": {
+    "appId": "sh.nidus.pdf.desktop",
+    "productName": "Nidus PDF",
+    "executableName": "nidus-pdf",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["arm64"] },
+        { "target": "zip", "arch": ["arm64"] }
+      ],
+      "category": "public.app-category.productivity",
+      "hardenedRuntime": true
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64", "arm64"] }
+      ]
+    },
+    "linux": {
+      "target": [
+        { "target": "flatpak", "arch": ["x64", "arm64"] }
+      ],
+      "category": "Office"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

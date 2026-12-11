@@ -1,0 +1,37 @@
+{
+  "name": "@nidus-pdf/convex",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": {
+      "types": "./convex/_generated/api.d.ts",
+      "import": "./convex/_generated/api.js"
+    },
+    "./dataModel": {
+      "types": "./convex/_generated/dataModel.d.ts"
+    }
+  },
+  "scripts": {
+    "dev": "convex dev",
+    "dev:once": "convex dev --once",
+    "codegen": "convex codegen",
+    "typecheck": "tsc --noEmit -p convex/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@convex-dev/better-auth": "0.13.0",
+    "@nidus-pdf/shared": "workspace:*",
+    "better-auth": "1.7.25",
+    "convex": "^1.48.0",
+    "pdf-lib": "1.17.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^22.19.0",
+    "convex-test": "^0.0.64",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

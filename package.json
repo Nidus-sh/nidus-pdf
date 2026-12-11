@@ -1,0 +1,40 @@
+{
+  "name": "nidus-pdf",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @nidus-pdf/web --filter @nidus-pdf/convex dev",
+    "dev:web": "pnpm --filter @nidus-pdf/web dev",
+    "dev:convex": "pnpm --filter @nidus-pdf/convex dev",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @nidus-pdf/convex test && pnpm --filter @nidus-pdf/web test",
+    "build:web": "pnpm --filter @nidus-pdf/web build",
+    "lint": "oxlint apps/web/src packages/convex/convex packages/shared/src",
+    "audit": "pnpm audit --prod --audit-level high"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ],
+    "overrides": {
+      "better-auth": "1.7.25",
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "workerd": "1.20261023.1",
+      "undici@>=7.0.0 <7.30.1": "7.30.2",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.2",
+      "ws@>=8.0.0 <8.23.0": "8.23.1",
+      "terser@>=7.0.0 <5.51.3": "5.51.3",
+      "minimatch@>=7.0.0 <11.0.8": "11.0.10",
+      "dompurify@<3.5.0": "3.5.0"
+    }
+  },
+  "devDependencies": {
+    "oxlint": "1.9.0"
+  }
+}
