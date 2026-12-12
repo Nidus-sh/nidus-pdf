@@ -119,6 +119,17 @@ function AppSwitcher() {
               );
             })}
           </div>
+          <div className="mt-2.5 border-t border-zinc-800 pt-2.5">
+            <a
+              href={
+                (import.meta.env.VITE_NIDUS_PLATFORM_URL as string | undefined) ??
+                (import.meta.env.DEV ? "http://localhost:43125/launchpad" : "https://nidus.sh/launchpad")
+              }
+              className="flex w-full items-center justify-center rounded-lg bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-100 transition hover:bg-zinc-700"
+            >
+              Open Launchpad →
+            </a>
+          </div>
         </div>
       ) : null}
     </div>
