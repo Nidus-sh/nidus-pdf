@@ -89,7 +89,7 @@ jobs:
           VITE_SITE_URL: ${{ steps.cfsub.outputs.url }}
           VITE_APEX_DOMAIN: nidus.sh
           VITE_NIDUS_PLATFORM_URL: https://${{ env.PREVIEW_ALIAS }}-nidus-platform.${{ steps.cfsub.outputs.subdomain }}.workers.dev/launchpad
-          VITE_NIDUS_ASSETS_URL: https://${{ env.PREVIEW_ALIAS }}-nidus-asset.${{ steps.cfsub.outputs.subdomain }}.workers.dev/dashboard
+          VITE_NIDUS_ASSETS_URL: https://${{ env.PREVIEW_ALIAS }}-nidus-assets.${{ steps.cfsub.outputs.subdomain }}.workers.dev/dashboard
         run: pnpm run build
 
       - name: Upload preview version (no prod traffic)
