@@ -1,0 +1,149 @@
+# PR / preview-branch preview for Nidus Folio:
+# Uploads a preview-only version of the Worker `nidus-folio` at
+# https://preview-nidus-folio.<account>.workers.dev.
+# Never runs `wrangler deploy` and never touches prod traffic.
+#
+# Secrets (on the `preview` environment):
+#   CLOUDFLARE_PREVIEW_API_TOKEN, CLOUDFLARE_PREVIEW_ACCOUNT_ID
+name: Preview (dev)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - "packages/convex/**"
+      - "packages/shared/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/preview.yml"
+  push:
+    branches:
+      - "preview"
+      - "preview/**"
+  workflow_dispatch:
+
+concurrency:
+  group: preview-nidus-folio
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  NODE_VERSION: "22"
+  WORKER: nidus-folio
+  PREVIEW_ALIAS: preview
+
+jobs:
+  preview:
+    name: Check + upload preview
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Resolve workers.dev subdomain
+        id: cfsub
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "CLOUDFLARE_PREVIEW_API_TOKEN and CLOUDFLARE_PREVIEW_ACCOUNT_ID secrets are required on the preview environment" >&2
+            exit 1
+          fi
+          sub=$(curl -fsS \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/subdomain" \
+            | python3 -c "import sys,json; r=json.load(sys.stdin); s=(r.get('result') or {}).get('subdomain') or ''; assert s, r; print(s)")
+          echo "subdomain=$sub" >> "$GITHUB_OUTPUT"
+          echo "url=https://${PREVIEW_ALIAS}-${WORKER}.${sub}.workers.dev" >> "$GITHUB_OUTPUT"
+
+      - name: Build web
+        working-directory: apps/web
+        env:
+          VITE_SITE_URL: ${{ steps.cfsub.outputs.url }}
+          VITE_APEX_DOMAIN: nidus.sh
+        run: pnpm run build
+
+      - name: Upload preview version (no prod traffic)
+        id: cf
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCOUNT_ID }}
+          PREVIEW_URL: ${{ steps.cfsub.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF_LABEL: ${{ github.event.pull_request.number || github.ref_name }}
+        run: |
+          set -euo pipefail
+          PREVIEW_URL="$PREVIEW_URL" python3 -c '
+          import json, os
+          path = "dist/server/wrangler.json"
+          with open(path) as f:
+              d = json.load(f)
+          d["preview_urls"] = True
+          d.pop("routes", None)
+          d.pop("r2_buckets", None)
+          vars_ = d.setdefault("vars", {})
+          vars_["VITE_SITE_URL"] = os.environ["PREVIEW_URL"]
+          with open(path, "w") as f:
+              json.dump(d, f)
+          '
+
+          npx wrangler versions upload \
+            --preview-alias "$PREVIEW_ALIAS" \
+            --tag "preview-${REF_LABEL}" \
+            --message "Preview ${REF_LABEL} ${SHA:0:7}" | tee /tmp/upload.log
+
+          url=$(grep -oE "https://${PREVIEW_ALIAS}-${WORKER}\.[a-z0-9-]+\.workers\.dev" /tmp/upload.log | head -1 || true)
+          [ -n "$url" ] || url="$PREVIEW_URL"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview URL: $url"
+
+      - name: Smoke preview
+        run: |
+          set -euo pipefail
+          curl -fsS -o /dev/null --retry 5 --retry-delay 5 --retry-all-errors "${{ steps.cf.outputs.url }}"
+
+      - name: Sticky PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          URL: ${{ steps.cf.outputs.url }}
+        with:
+          script: |
+            const marker = '<!-- nidus-folio-preview -->';
+            const body = `${marker}
+            **Preview:** ${process.env.URL || '(see run log)'}
+            Commit \`${context.sha.slice(0, 7)}\` · preview-only version of \`nidus-folio\` (no prod traffic).`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find((c) => c.body?.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });

@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nidus-pdf",
+  "name": "nidus-folio",
   "compatibility_date": "2026-10-23",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
@@ -22,5 +22,5 @@
     "VITE_APEX_DOMAIN": "nidus.sh",
     "VITE_NIDUS_ASSETS_URL": "https://nidus.sh"
   },
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "nidus-pdf-files" }]
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "nidus-folio-files" }]
 }
