@@ -11,16 +11,10 @@
       "enabled": true
     }
   },
-  "routes": [
-    {
-      "pattern": "folio.nidus.sh",
-      "custom_domain": true
-    }
-  ],
+  // Custom domain (folio.nidus.sh) and R2 bucket (nidus-folio-files) will be added when promoting to prod.
   "vars": {
     "VITE_SITE_URL": "https://folio.nidus.sh",
     "VITE_APEX_DOMAIN": "nidus.sh",
-    "VITE_NIDUS_ASSETS_URL": "https://nidus.sh"
-  },
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "nidus-folio-files" }]
+    "VITE_NIDUS_ASSETS_URL": "https://assets.nidus.sh"
+  }
 }
